@@ -15,7 +15,7 @@ export interface PcbTransientChannelSimulationProps {
   name?: string
   /** Default signal bit rate. Raw and parsed numbers are bit/s. */
   bitRate: string | number
-  /** Positive, finite time or UI. Parsed times are seconds; UI stays a normalized string like offset, for core to resolve at the block bit rate. Absent stays absent for the pipeline to choose automatically; present is an explicit recording bound. */
+  /** Positive, finite time or UI. Parsed times are milliseconds; UI stays a normalized string like offset, for core to resolve at the block bit rate. Absent stays absent for the pipeline to choose automatically; present is an explicit recording bound. */
   duration?: string | number
   /** Treat unrouted traces as ideal connections instead of reporting an error. Default: false. */
   allowUnroutedTraces?: boolean
@@ -29,7 +29,7 @@ export interface PcbTransientChannelSimulationProps {
   /**
    * Drive pattern for aggressors. Aggressors are output-capable pins coupled to
    * the simulation's channels, excluding the driver pins of all channels in
-   * that simulation. Accepts a non-empty string after trimming, using channel
+   * that simulation. Accepts a string after trimming, using channel
    * pattern syntax. "0" and "1" drive quiet low and high, while "prbs7",
    * "clock", or switching bits drive transitions. The channels keep their own
    * `pattern` and `driverDisabled` settings. Absent stays absent without a
@@ -48,20 +48,18 @@ export interface PcbTransientChannelSimulationProps {
 }
 
 /** Parses the props for one PCB transient channel simulation. */
-export const pcbTransientChannelSimulationProps = z
-  .object({
-    name: z.string().trim().min(1).optional(),
-    bitRate: signalBitRate,
-    duration: signalDurationOrUi.optional(),
-    allowUnroutedTraces: z.boolean().default(false),
-    nearbyCopperInclusionDistance: distance
-      .pipe(z.number().nonnegative().finite())
-      .optional(),
-    aggressorPattern: z.string().trim().min(1).optional(),
-    aggressorDisabled: z.boolean().optional(),
-    children: z.custom<ReactNode>().optional(),
-  })
-  .strict()
+export const pcbTransientChannelSimulationProps = z.object({
+  name: z.string().trim().optional(),
+  bitRate: signalBitRate,
+  duration: signalDurationOrUi.optional(),
+  allowUnroutedTraces: z.boolean().default(false),
+  nearbyCopperInclusionDistance: distance
+    .pipe(z.number().nonnegative().finite())
+    .optional(),
+  aggressorPattern: z.string().trim().optional(),
+  aggressorDisabled: z.boolean().optional(),
+  children: z.custom<ReactNode>().optional(),
+})
 
 expectTypesMatch<
   PcbTransientChannelSimulationProps,

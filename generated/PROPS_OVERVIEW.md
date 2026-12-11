@@ -3080,10 +3080,10 @@ export interface PcbReturnCurrentExcitationProps {
   returnSource: string
   /** Driver-side GND port where positive return current leaves the return conductor. */
   returnSink: string
-  /** Positive real source-port resistance. Numbers are ohms; complex impedances are unsupported. */
-  sourceImpedance: number | string
-  /** Positive real load-port resistance. Numbers are ohms; complex impedances are unsupported. */
-  loadImpedance: number | string
+  /** Positive real source-port resistance. Numbers are ohms. */
+  sourceResistance: number | string
+  /** Positive real load-port resistance. Numbers are ohms. */
+  loadResistance: number | string
   /** Optional trace selector to disambiguate multiple routes between the signal ports. */
   trace?: string
   /** Contact layer for a load-side PCB port spanning multiple copper layers. */
@@ -3150,7 +3150,7 @@ export interface PcbTransientChannelSimulationProps {
   /**
    * Drive pattern for aggressors. Aggressors are output-capable pins coupled to
    * the simulation's channels, excluding the driver pins of all channels in
-   * that simulation. Accepts a non-empty string after trimming, using channel
+   * that simulation. Accepts a string after trimming, using channel
    * pattern syntax. "0" and "1" drive quiet low and high, while "prbs7",
    * "clock", or switching bits drive transitions. The channels keep their own
    * `pattern` and `driverDisabled` settings. Absent stays absent without a

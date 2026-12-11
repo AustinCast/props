@@ -10,13 +10,13 @@ export type SignalEndpoint =
   | { pin: SignalPin; model?: string }
   | { pin: SignalPair; model?: string | { p: string; n: string } }
 
-const pin = z.string().trim().min(1)
-const pair = z.object({ p: pin, n: pin }).strict()
+const pin = z.string().trim()
+const pair = z.object({ p: pin, n: pin })
 export const signalEndpoint = z.union([
   pin,
   pair,
-  z.object({ pin, model: pin.optional() }).strict(),
-  z.object({ pin: pair, model: z.union([pin, pair]).optional() }).strict(),
+  z.object({ pin, model: pin.optional() }),
+  z.object({ pin: pair, model: z.union([pin, pair]).optional() }),
 ])
 
 export interface PcbDriverReceiverChannelProps {
@@ -32,7 +32,7 @@ export interface PcbDriverReceiverChannelProps {
   pattern?: string
   /** Explicit PRBS seed: integer 1..2^n-1 for prbsN (including disabled drivers). Omitted seeds use phases spaced by sorted signal name across board blocks; core resolves them. Unused for other patterns. */
   seed?: number
-  /** Delay in seconds or UI. Parsed times are seconds; UI remains a normalized string for core to resolve at the signal bit rate. Default: 0UI. */
+  /** Delay in milliseconds or UI. Parsed times are milliseconds; UI remains a normalized string for core to resolve at the signal bit rate. Default: 0UI. */
   offset?: string | number
   /** Tri-state the driver (high impedance) so this line stays quiet and only picks up crosstalk; pattern is ignored. Unlike pattern "0", which actively drives low and absorbs coupled noise. Every driver leg's IBIS model must support a disable state. Default: false. */
   driverDisabled?: boolean
@@ -40,16 +40,15 @@ export interface PcbDriverReceiverChannelProps {
 
 export const pcbDriverReceiverChannelProps = z
   .object({
-    name: z.string().trim().min(1),
+    name: z.string().trim(),
     driverRef: signalEndpoint,
-    receiverRef: z.union([signalEndpoint, z.array(signalEndpoint).min(1)]),
+    receiverRef: z.union([signalEndpoint, z.array(signalEndpoint)]),
     bitRate: signalBitRate.optional(),
-    pattern: z.string().trim().min(1).default("prbs7"),
-    seed: z.number().int().min(1).optional(),
+    pattern: z.string().trim().default("prbs7"),
+    seed: z.number().int().optional(),
     offset: signalTimeOrUi.default("0UI"),
     driverDisabled: z.boolean().default(false),
   })
-  .strict()
   .superRefine(({ name, pattern, seed }, ctx) => {
     if (seed === undefined || !["prbs7", "prbs15", "prbs31"].includes(pattern))
       return
